@@ -10,7 +10,6 @@
   body{font-family:Arial;background:#111;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px}
   .box{background:#222;padding:25px;border-radius:18px;max-width:450px;width:100%;margin:20px auto}
   #tela-login{max-width:400px;width:100%;padding:30px 25px;border-radius:20px}
-  #tela-login h1{font-size:30px;white-space:nowrap;text-align:center;margin-bottom:22px;letter-spacing:1px}
   #tela-login input{width:100%;padding:14px 14px;margin:8px 0;border-radius:10px;border:none;font-size:16px;display:block}
   #tela-login button{width:100%;padding:14px;margin:14px 0 0 0;font-size:17px;border-radius:10px;display:block}
   input,select{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:none;display:block}
@@ -18,16 +17,13 @@
   .produto{background:#333;padding:10px;margin:5px;border-radius:10px;display:flex;justify-content:space-between}
   .hidden{display:none}
   .verde{background:#00c853;color:#fff}
-  .logo-texto{position:relative;text-align:center;color:#FFD700;font-size:32px;font-weight:900;line-height:0.9;letter-spacing:3px;margin:0 auto 15px auto;text-shadow:0 0 15px rgba(255,215,0,0.4);overflow:hidden}
-  .logo-texto::before{content:"✦";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:110px;color:rgba(255,215,0,0.12);z-index:0}
-  .logo-texto div{position:relative;z-index:1}
-  .logo-texto span{font-size:13px;letter-spacing:9px;color:#fff;font-weight:400}
+  .logo{width:140px;display:block;margin:0 auto 15px auto;background:transparent;border-radius:12px}
 </style>
 </head>
 <body>
 <form autocomplete="off" onsubmit="return false;" style="width:100%;display:flex;justify-content:center;">
 <div id="tela-login" class="box">
-  <div class="logo-texto"><div>✦<br>BANTU<br><span>STORE</span></div></div>
+  <img src="logo.png?v=4" class="logo" alt="Bantu Store">
   <input id="login-nome" name="bantu-campo-xyz-123" type="text" placeholder="Nome" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
   <input id="login-senha" name="bantu-senha-xyz-123" type="password" placeholder="Senha" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
   <button onclick="entrar()">ENTRAR</button>
@@ -58,7 +54,7 @@
 </div>
 
 <div id="tela-func" class="box hidden">
-  <div class="logo-texto"><div>✦<br>BANTU<br><span>STORE</span></div></div>
+  <img src="logo.png?v=4" class="logo" alt="Bantu Store">
   <p>Vendedora: <span id="func-nome"></span></p>
   <input id="busca" placeholder="Procurar produto..." oninput="listarProdutos()">
   <div id="lista"></div>
