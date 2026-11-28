@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bantu Store - Funcionário</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial;background:#000;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px}
@@ -21,7 +21,6 @@ button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-w
 </style>
 </head>
 <body>
-
 <div id="tela-login-func" class="box">
 <img src="logo.png?v=5" class="logo">
 <h3 style="text-align:center">Login Funcionário</h3>
@@ -29,10 +28,9 @@ button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-w
 <input id="func-nome" placeholder="Nome" autocomplete="off">
 <input id="func-senha" type="password" placeholder="Senha" autocomplete="new-password">
 </form>
-<button type="button" onclick="entrarFunc()">ENTRAR</button>
+<button type="button" id="btnFunc">ENTRAR</button>
 <span class="link" onclick="mostrar('tela-esqueci')">Esqueci a minha senha</span>
 </div>
-
 <div id="tela-esqueci" class="box hidden">
 <img src="logo.png?v=5" class="logo">
 <div class="aviso">Pede o código ao Admin. Só vale <b>5 MINUTOS</b>.</div>
@@ -45,7 +43,6 @@ button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-w
 <button type="button" class="verde" onclick="confirmarReset()">TROCAR SENHA COM CÓDIGO</button>
 <button type="button" class="btn-cinza" onclick="mostrar('tela-login-func')">VOLTAR</button>
 </div>
-
 <div id="tela-trocar-senha" class="box hidden">
 <img src="logo.png?v=5" class="logo">
 <div class="aviso">⚠️ Primeiro acesso! Cria a tua nova palavra-passe.</div>
@@ -56,7 +53,6 @@ button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-w
 </form>
 <button type="button" class="verde" onclick="trocarSenha()">GUARDAR NOVA SENHA</button>
 </div>
-
 <div id="tela-func" class="box hidden">
 <img src="logo.png?v=5" class="logo">
 <p>Vendedora: <span id="func-nome-logado"></span></p>
@@ -67,19 +63,24 @@ button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-w
 <button type="button" class="verde" onclick="faturar()">🧾 FATURAR</button>
 <button type="button" onclick="sair()">SAIR</button>
 </div>
-
 <script>
 const supabaseUrl='https://tkkjqeyffrvlmgehaxu.supabase.co';
 const supabaseKey='sb_publishable_GV2lx5HtU5LbAxnu-gw5Xg_FSdZJoGC';
-const supabase=window.supabase.createClient(supabaseUrl,supabaseKey);
+const supabaseClient=window.supabase.createClient(supabaseUrl,supabaseKey);
 let carrinho=[];let userAtual=null;
 function mostrar(id){document.querySelectorAll('.box').forEach(b=>b.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
-async function entrarFunc(){let nome=document.getElementById('func-nome').value.trim();let senha=document.getElementById('func-senha').value;if(!nome||!senha){alert('Preenche nome e senha!');return;}let {data,error}=await supabase.from('funcionarios').select('*').eq('nome',nome).eq('senha',senha).single();if(error||!data){alert('Nome ou senha errada! '+(error?error.message:''));return;}if(data.cargo=='admin'){alert('Esta conta é de Admin. Usa o link do Admin.');return;}userAtual=data;if(data.precisa_trocar_senha){document.getElementById('trocar-nome').innerText=data.nome;mostrar('tela-trocar-senha');return;}document.getElementById('func-nome-logado').innerText=data.nome;mostrar('tela-func');listarProdutos();}
-async function trocarSenha(){let s1=document.getElementById('nova-senha').value;let s2=document.getElementById('nova-senha2').value;if(s1.length<4){alert('Senha curta!');return;}if(s1!==s2){alert('Senhas diferentes!');return;}await supabase.from('funcionarios').update({senha:s1,precisa_trocar_senha:false,codigo_reset:null,codigo_expira_em:null}).eq('id',userAtual.id);alert('Senha alterada!');document.getElementById('func-nome-logado').innerText=userAtual.nome;mostrar('tela-func');listarProdutos();}
-async function confirmarReset(){let nome=document.getElementById('reset-nome').value.trim();let codigo=document.getElementById('reset-codigo').value.trim();let s1=document.getElementById('reset-nova').value;let s2=document.getElementById('reset-nova2').value;if(!nome||!codigo){alert('Mete nome e código!');return;}if(s1.length<4){alert('Senha curta!');return;}if(s1!==s2){alert('Senhas diferentes!');return;}let {data}=await supabase.from('funcionarios').select('*').eq('nome',nome).eq('codigo_reset',codigo).single();if(!data){alert('Código errado!');return;}if(!data.codigo_expira_em||new Date(data.codigo_expira_em)<new Date()){await supabase.from('funcionarios').update({codigo_reset:null,codigo_expira_em:null}).eq('id',data.id);alert('⏰ Código expirado! Pede outro.');return;}await supabase.from('funcionarios').update({senha:s1,codigo_reset:null,codigo_expira_em:null,precisa_trocar_senha:false}).eq('id',data.id);alert('Senha trocada! Entra com a nova senha.');mostrar('tela-login-func');}
-async function listarProdutos(){let busca=document.getElementById('busca').value;let q=supabase.from('produtos').select('*');if(busca)q=q.ilike('nome','%'+busca+'%');let {data}=await q;let html='';(data||[]).forEach(p=>{html+=`<div class="produto"><span>${p.nome} - ${p.preco} Kz (Stock: ${p.stock})</span><button type="button" style="width:auto;padding:5px 10px" onclick="addCarrinho('${p.id}','${p.nome}',${p.preco})">+</button></div>`;});document.getElementById('lista').innerHTML=html||'Sem produtos.';}
+async function entrarFunc(){
+alert('BOTÃO CLICADO! A tentar entrar...');
+let nome=document.getElementById('func-nome').value.trim();let senha=document.getElementById('func-senha').value;
+if(!nome||!senha){alert('Preenche nome e senha!');return;}
+try{let {data,error}=await supabaseClient.from('funcionarios').select('*').eq('nome',nome).eq('senha',senha).single();if(error||!data){alert('Nome ou senha errada! '+(error?error.message:''));return;}if(data.cargo=='admin'){alert('Esta conta é de Admin. Usa o link do Admin.');return;}userAtual=data;if(data.precisa_trocar_senha){document.getElementById('trocar-nome').innerText=data.nome;mostrar('tela-trocar-senha');return;}document.getElementById('func-nome-logado').innerText=data.nome;mostrar('tela-func');listarProdutos();}catch(e){alert('ERRO: '+e.message);}
+}
+document.getElementById('btnFunc').addEventListener('click', entrarFunc);
+async function trocarSenha(){let s1=document.getElementById('nova-senha').value;let s2=document.getElementById('nova-senha2').value;if(s1.length<4){alert('Senha curta!');return;}if(s1!==s2){alert('Senhas diferentes!');return;}await supabaseClient.from('funcionarios').update({senha:s1,precisa_trocar_senha:false,codigo_reset:null,codigo_expira_em:null}).eq('id',userAtual.id);alert('Senha alterada!');document.getElementById('func-nome-logado').innerText=userAtual.nome;mostrar('tela-func');listarProdutos();}
+async function confirmarReset(){let nome=document.getElementById('reset-nome').value.trim();let codigo=document.getElementById('reset-codigo').value.trim();let s1=document.getElementById('reset-nova').value;let s2=document.getElementById('reset-nova2').value;if(!nome||!codigo){alert('Mete nome e código!');return;}if(s1.length<4){alert('Senha curta!');return;}if(s1!==s2){alert('Senhas diferentes!');return;}let {data}=await supabaseClient.from('funcionarios').select('*').eq('nome',nome).eq('codigo_reset',codigo).single();if(!data){alert('Código errado!');return;}if(!data.codigo_expira_em||new Date(data.codigo_expira_em)<new Date()){await supabaseClient.from('funcionarios').update({codigo_reset:null,codigo_expira_em:null}).eq('id',data.id);alert('⏰ Código expirado! Pede outro.');return;}await supabaseClient.from('funcionarios').update({senha:s1,codigo_reset:null,codigo_expira_em:null,precisa_trocar_senha:false}).eq('id',data.id);alert('Senha trocada! Entra com a nova senha.');mostrar('tela-login-func');}
+async function listarProdutos(){let busca=document.getElementById('busca').value;let q=supabaseClient.from('produtos').select('*');if(busca)q=q.ilike('nome','%'+busca+'%');let {data}=await q;let html='';(data||[]).forEach(p=>{html+=`<div class="produto"><span>${p.nome} - ${p.preco} Kz (Stock: ${p.stock})</span><button type="button" style="width:auto;padding:5px 10px" onclick="addCarrinho('${p.id}','${p.nome}',${p.preco})">+</button></div>`;});document.getElementById('lista').innerHTML=html||'Sem produtos.';}
 function addCarrinho(id,nome,preco){carrinho.push({id,nome,preco});let total=carrinho.reduce((s,i)=>s+i.preco,0);document.getElementById('total').innerText=total;alert(nome+' adicionado! Total: '+total+' Kz');}
-async function faturar(){if(carrinho.length==0){alert('Carrinho vazio!');return;}let total=carrinho.reduce((s,i)=>s+i.preco,0);let {data:conf}=await supabase.from('loja_config').select('*').eq('id',1).single();await supabase.from('vendas').insert([{funcionario_nome:userAtual.nome,total:total,forma_pagamento:document.getElementById('pagamento').value,numero_fatura:Math.floor(Math.random()*10000)}]);alert('FATURA '+conf.nome_loja+'\nTotal: '+total+' Kz\n'+conf.frase_fatura);carrinho=[];document.getElementById('total').innerText='0';}
+async function faturar(){if(carrinho.length==0){alert('Carrinho vazio!');return;}let total=carrinho.reduce((s,i)=>s+i.preco,0);let {data:conf}=await supabaseClient.from('loja_config').select('*').eq('id',1).single();await supabaseClient.from('vendas').insert([{funcionario_nome:userAtual.nome,total:total,forma_pagamento:document.getElementById('pagamento').value,numero_fatura:Math.floor(Math.random()*10000)}]);alert('FATURA '+conf.nome_loja+'\nTotal: '+total+' Kz\n'+conf.frase_fatura);carrinho=[];document.getElementById('total').innerText='0';}
 function sair(){location.reload();}
 </script>
 </body>
