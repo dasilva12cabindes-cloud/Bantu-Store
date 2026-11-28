@@ -7,13 +7,13 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:Arial;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  body{font-family:Arial;background:#111;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px}
   .box{background:#222;padding:25px;border-radius:18px;max-width:450px;width:100%;margin:20px auto}
-  /* LOGIN GRANDE E CENTRADO */
-  #tela-login{max-width:520px;width:100%;padding:45px 35px;border-radius:25px;box-shadow:0 10px 40px rgba(0,0,0,0.5)}
-  #tela-login h1{font-size:42px;letter-spacing:2px;margin-bottom:30px}
-  #tela-login input{width:100%;padding:18px 16px;margin:10px 0;border-radius:12px;border:none;font-size:18px}
-  #tela-login button{width:100%;padding:18px;margin-top:18px;font-size:20px;border-radius:12px}
+  /* LOGIN - TAMANHO CERTO */
+  #tela-login{max-width:400px;width:100%;padding:30px 25px;border-radius:20px}
+  #tela-login h1{font-size:30px;white-space:nowrap;text-align:center;margin-bottom:22px;letter-spacing:1px}
+  #tela-login input{width:100%;padding:14px 14px;margin:8px 0;border-radius:10px;border:none;font-size:16px}
+  #tela-login button{width:100%;padding:14px;margin-top:14px;font-size:17px;border-radius:10px}
   input,select{width:90%;padding:12px;margin:8px;border-radius:8px;border:none}
   button{width:95%;padding:13px;margin:8px;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:8px;font-size:16px;cursor:pointer}
   .produto{background:#333;padding:10px;margin:5px;border-radius:10px;display:flex;justify-content:space-between}
@@ -24,7 +24,7 @@
 <body>
 <form autocomplete="off" onsubmit="return false;" style="width:100%;display:flex;justify-content:center;">
 <div id="tela-login" class="box">
-  <h1 style="color:#FFD700;text-align:center">BANTU STORE</h1>
+  <h1 style="color:#FFD700">BANTU STORE</h1>
   <input id="login-nome" name="bantu-campo-xyz-123" type="text" placeholder="Nome" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
   <input id="login-senha" name="bantu-senha-xyz-123" type="password" placeholder="Senha" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
   <button onclick="entrar()">ENTRAR</button>
