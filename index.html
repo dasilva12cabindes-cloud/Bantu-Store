@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bantu Store</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
+  .box{background:#222;padding:20px;border-radius:15px;max-width:400px;margin:20px auto}
+  input,select{width:90%;padding:12px;margin:8px;border-radius:8px;border:none}
+  button{width:95%;padding:13px;margin:8px;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:8px;font-size:16px}
+  .produto{background:#333;padding:10px;margin:5px;border-radius:10px;display:flex;justify-content:space-between}
+  .hidden{display:none}
+  .verde{background:#00c853;color:#fff}
+</style>
+</head>
+<body>
+
+<div id="tela-login" class="box">
+  <h1 style="color:#FFD700">BANTU STORE</h1>
+  <p>Cabinda - Angola</p>
+  <input id="login-nome" placeholder="Nome: Admin">
+  <input id="login-senha" type="password" placeholder="Senha: 1234">
+  <button onclick="entrar()">ENTRAR</button>
+  <p style="font-size:12px;color:#aaa">Admin: Admin / 1234<br>Func: Maria / 1111</p>
+</div>
+
+<div id="tela-admin" class="box hidden">
+  <h2>⚙️ ADMIN - <span class="nome-loja">Bantu Store</span></h2>
+  <p>Configurações da Loja</p>
+  <input id="cfg-nome" placeholder="Nome da Loja">
+  <input id="cfg-tel" placeholder="Telefone">
+  <input id="cfg-end" placeholder="Endereço">
+  <input id="cfg-frase" placeholder="Frase da Fatura">
+  <button class="verde" onclick="salvarConfig()">SALVAR NOME NOVO</button>
+  <hr>
+  <h3>Adicionar Funcionário</h3>
+  <input id="novo-nome" placeholder="Nome do funcionário">
+  <input id="novo-senha" placeholder="Senha">
+  <select id="novo-cargo"><option value="funcionario">Funcionário</option><option value="admin">Admin</option></select>
+  <button onclick="addFunc()">ADICIONAR FUNCIONÁRIO</button>
+  <hr>
+  <h3>Adicionar Produto</h3>
+  <input id="p-nome" placeholder="Nome: Arroz 25kg">
+  <input id="p-preco" type="number" placeholder="Preço: 25000">
+  <input id="p-stock" type="number" placeholder="Stock: 10">
+  <button onclick="addProduto()">ADICIONAR PRODUTO</button>
+  <button onclick="sair()">SAIR</button>
+</div>
+
+<div id="tela-func" class="box hidden">
+  <h1 style="color:#FFD700" class="nome-loja">Bantu Store</h1>
+  <p>Vendedora: <span id="func-nome"></span></p>
+  <input id="busca" placeholder="Procurar produto..." oninput="listarProdutos()">
+  <div id="lista"></div>
+  <h2>Total: <span id="total">0</span> Kz</h2>
+  <select id="pagamento"><option>Dinheiro</option><option>Multicaixa Express</option><option>Transferência</option></select>
+  <button class="verde" onclick="faturar()">🧾 FATURAR</button>
+  <button onclick="sair()">SAIR</button>
+</div>
+
+<script>
+const supabaseUrl = 'https://tkkjqeyffrvlmgehaxu.supabase.co';
+const supabaseKey = 'sb_publishable_GV2lx5HtU5LbAxnu-gw5Xg_FSdZJoGC';
+const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+let carrinho = [];
+let userAtual = null;
+
+async function carregarNomeLoja(){
+  let {data} = await supabase.from('loja_config').select('*').eq('id',1).single();
+  if(data){
+    document.querySelectorAll('.nome-loja').forEach(e=> e.innerText = data.nome_loja);
+    document.getElementById('cfg-nome').value = data.nome_loja;
+    document.getElementById('cfg-tel').value = data.telefone;
+    document.getElementById('cfg-end').value = data.endereco;
+    document.getElementById('cfg-frase').value = data.frase_fatura;
+  }
+}
+carregarNomeLoja();
+
+async function entrar(){
+  let nome = document.getElementById('login-nome').value;
+  let senha = document.getElementById('login-senha').value;
+  let {data} = await supabase.from('funcionarios').select('*').eq('nome',nome).eq('senha',senha).single();
+  if(!data){ alert('Senha errada!'); return; }
+  userAtual = data;
+  document.getElementById('tela-login').classList.add('hidden');
+  if(data.cargo=='admin'){
+    document.getElementById('tela-admin').classList.remove('hidden');
+  } else {
+    document.getElementById('func-nome').innerText = data.nome;
+    document.getElementById('tela-func').classList.remove('hidden');
+    listarProdutos();
+  }
+  carregarNomeLoja();
+}
+async function salvarConfig(){
+  await supabase.from('loja_config').update({
+    nome_loja: document.getElementById('cfg-nome').value,
+    telefone: document.getElementById('cfg-tel').value,
+    endereco: document.getElementById('cfg-end').value,
+    frase_fatura: document.getElementById('cfg-frase').value
+  }).eq('id',1);
+  alert('Nome da loja atualizado!');
+  carregarNomeLoja();
+}
+async function addFunc(){
+  await supabase.from('funcionarios').insert([{nome:document.getElementById('novo-nome').value, senha:document.getElementById('novo-senha').value, cargo:document.getElementById('novo-cargo').value}]);
+  alert('Funcionário criado!');
+}
+async function addProduto(){
+  await supabase.from('produtos').insert([{nome:document.getElementById('p-nome').value, preco:document.getElementById('p-preco').value, stock:document.getElementById('p-stock').value}]);
+  alert('Produto adicionado!');
+}
+async function listarProdutos(){
+  let busca = document.getElementById('busca').value;
+  let q = supabase.from('produtos').select('*');
+  if(busca) q = q.ilike('nome','%'+busca+'%');
+  let {data} = await q;
+  let html = '';
+  (data||[]).forEach(p=>{
+    html += `<div class="produto"><span>${p.nome} - ${p.preco} Kz (Stock: ${p.stock})</span><button style="width:auto;padding:5px 10px" onclick="addCarrinho('${p.id}','${p.nome}',${p.preco})">+</button></div>`;
+  });
+  document.getElementById('lista').innerHTML = html || 'Sem produtos ainda. Vai no Admin e adiciona.';
+}
+function addCarrinho(id,nome,preco){
+  carrinho.push({id,nome,preco});
+  let total = carrinho.reduce((s,i)=>s+i.preco,0);
+  document.getElementById('total').innerText = total;
+  alert(nome+' adicionado! Total: '+total+' Kz');
+}
+async function faturar(){
+  if(carrinho.length==0){ alert('Carrinho vazio!'); return; }
+  let total = carrinho.reduce((s,i)=>s+i.preco,0);
+  let {data:conf} = await supabase.from('loja_config').select('*').eq('id',1).single();
+  await supabase.from('vendas').insert([{funcionario_nome:userAtual.nome, total:total, forma_pagamento:document.getElementById('pagamento').value, numero_fatura: Math.floor(Math.random()*10000)}]);
+  alert('FATURA '+conf.nome_loja+'\nTotal: '+total+' Kz\n'+conf.frase_fatura);
+  carrinho=[]; document.getElementById('total').innerText='0';
+}
+function sair(){ location.reload(); }
+</script>
+</body>
+</html>
