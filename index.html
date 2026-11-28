@@ -6,20 +6,25 @@
 <title>Bantu Store</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
-  .box{background:#222;padding:20px;border-radius:15px;max-width:400px;margin:20px auto}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:Arial;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  .box{background:#222;padding:25px;border-radius:18px;max-width:450px;width:100%;margin:20px auto}
+  /* LOGIN GRANDE E CENTRADO */
+  #tela-login{max-width:520px;width:100%;padding:45px 35px;border-radius:25px;box-shadow:0 10px 40px rgba(0,0,0,0.5)}
+  #tela-login h1{font-size:42px;letter-spacing:2px;margin-bottom:30px}
+  #tela-login input{width:100%;padding:18px 16px;margin:10px 0;border-radius:12px;border:none;font-size:18px}
+  #tela-login button{width:100%;padding:18px;margin-top:18px;font-size:20px;border-radius:12px}
   input,select{width:90%;padding:12px;margin:8px;border-radius:8px;border:none}
-  button{width:95%;padding:13px;margin:8px;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:8px;font-size:16px}
+  button{width:95%;padding:13px;margin:8px;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:8px;font-size:16px;cursor:pointer}
   .produto{background:#333;padding:10px;margin:5px;border-radius:10px;display:flex;justify-content:space-between}
   .hidden{display:none}
   .verde{background:#00c853;color:#fff}
 </style>
 </head>
 <body>
-<form autocomplete="off" onsubmit="return false;">
+<form autocomplete="off" onsubmit="return false;" style="width:100%;display:flex;justify-content:center;">
 <div id="tela-login" class="box">
-  <h1 style="color:#FFD700">BANTU STORE</h1>
-  <p>Cabinda - Angola</p>
+  <h1 style="color:#FFD700;text-align:center">BANTU STORE</h1>
   <input id="login-nome" name="bantu-campo-xyz-123" type="text" placeholder="Nome" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
   <input id="login-senha" name="bantu-senha-xyz-123" type="password" placeholder="Senha" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
   <button onclick="entrar()">ENTRAR</button>
@@ -84,6 +89,7 @@ async function entrar(){
   if(!data){ alert('Senha errada!'); return; }
   userAtual = data;
   document.getElementById('tela-login').classList.add('hidden');
+  document.querySelector('form').style.display='none';
   if(data.cargo=='admin'){ document.getElementById('tela-admin').classList.remove('hidden'); } else { document.getElementById('func-nome').innerText = data.nome; document.getElementById('tela-func').classList.remove('hidden'); listarProdutos(); }
   carregarNomeLoja();
 }
