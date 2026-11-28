@@ -19,8 +19,8 @@
   .verde{background:#00c853;color:#fff}
   .logo{width:140px;display:block;margin:0 auto 15px auto;background:#000;border-radius:0}
   .aviso{background:#332a00;border:1px solid #FFD700;padding:10px;border-radius:8px;font-size:14px;margin-bottom:10px;text-align:center}
-  .codigo-box{background:#111;border:2px dashed #FFD700;padding:12px;text-align:center;font-size:24px;letter-spacing:5px;font-weight:bold;color:#FFD700;border-radius:10px;margin:10px 0}
   .link{color:#FFD700;text-align:center;display:block;margin-top:10px;cursor:pointer;font-size:14px;text-decoration:underline}
+  .tempo{color:#ff5252;font-size:12px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -51,10 +51,9 @@
   <button class="btn-cinza" onclick="mostrar('tela-escolha')">VOLTAR</button>
 </div>
 
-<!-- ESQUECI SENHA -->
 <div id="tela-esqueci" class="box hidden">
   <img src="logo.png?v=5" class="logo" alt="Bantu Store">
-  <div class="aviso">Pede o código ao Admin.<br>O Admin gera o código e passa-te.</div>
+  <div class="aviso">Pede o código ao Admin.<br>O código só vale <b>5 MINUTOS</b>.<br>Usa rápido!</div>
   <input id="reset-nome" placeholder="O teu nome">
   <input id="reset-codigo" placeholder="Código que o Admin te deu" inputmode="numeric">
   <input id="reset-nova" type="password" placeholder="Nova palavra-passe">
@@ -63,7 +62,6 @@
   <button class="btn-cinza" onclick="mostrar('tela-login-func')">VOLTAR</button>
 </div>
 
-<!-- TROCAR SENHA PRIMEIRO ACESSO -->
 <div id="tela-trocar-senha" class="box hidden">
   <img src="logo.png?v=5" class="logo" alt="Bantu Store">
   <div class="aviso">⚠️ Primeiro acesso!<br>Cria a tua nova palavra-passe.</div>
@@ -73,7 +71,6 @@
   <button class="verde" onclick="trocarSenha()">GUARDAR NOVA SENHA</button>
 </div>
 
-<!-- ADMIN -->
 <div id="tela-admin" class="box hidden">
   <h2>⚙️ ADMIN - <span class="nome-loja">Bantu Store</span></h2>
   <input id="cfg-nome" placeholder="Nome da Loja">
@@ -90,7 +87,7 @@
   <button onclick="addFunc()">CRIAR CONTA</button>
   <hr>
   <h3>Funcionários - Códigos de Reset</h3>
-  <p style="font-size:13px;color:#aaa">Gera o código aqui e passa ao funcionário. Só o Admin vê o código.</p>
+  <p style="font-size:13px;color:#aaa">Gera o código e passa rápido, só vale 5 minutos.</p>
   <button class="btn-cinza" onclick="listarFuncionarios()">🔄 VER FUNCIONÁRIOS</button>
   <div id="lista-func"></div>
   <hr>
@@ -155,7 +152,7 @@ async function trocarSenha(){
   let s2 = document.getElementById('nova-senha2').value;
   if(s1.length < 4){ alert('Senha muito curta! Mínimo 4 caracteres.'); return; }
   if(s1 !== s2){ alert('As senhas não são iguais!'); return; }
-  await supabase.from('funcionarios').update({senha:s1, precisa_trocar_senha:false, codigo_reset:null}).eq('id',userAtual.id);
+  await supabase.from('funcionarios').update({senha:s1, precisa_trocar_senha:false, codigo_reset:null, codigo_expira_em:null}).eq('id',userAtual.id);
   alert('Senha alterada! Já podes vender.');
   document.getElementById('func-nome-logado').innerText = userAtual.nome;
   mostrar('tela-func'); listarProdutos();
@@ -177,26 +174,31 @@ async function addFunc(){
   document.getElementById('novo-nome').value=''; document.getElementById('novo-senha').value='';
   listarFuncionarios();
 }
-// --- CÓDIGO DE RESET SÓ NO ADMIN ---
+// --- CÓDIGO DE RESET - SÓ 5 MINUTOS ---
 async function listarFuncionarios(){
   let {data} = await supabase.from('funcionarios').select('*').order('nome');
   let html = '';
   (data||[]).forEach(f=>{
+    let agora = new Date();
+    let valido = f.codigo_reset && f.codigo_expira_em && new Date(f.codigo_expira_em) > agora;
+    let minutosRestantes = valido ? Math.ceil((new Date(f.codigo_expira_em) - agora)/60000) : 0;
     html += `<div class="func-linha"><b>${f.nome}</b> (${f.cargo})<br>`;
-    if(f.codigo_reset){ html += `Código ativo: <span style="color:#FFD700;font-weight:bold;font-size:18px;letter-spacing:2px">${f.codigo_reset}</span><br><small>Passa este código ao funcionário</small><br>`; }
+    if(valido){ html += `Código ativo: <span style="color:#FFD700;font-weight:bold;font-size:18px;letter-spacing:2px">${f.codigo_reset}</span><br><span class="tempo">⏰ Expira em ~${minutosRestantes} min - passa rápido!</span><br>`; }
+    else if(f.codigo_reset){ html += `<span class="tempo">❌ Código expirado (passaram 5 min)</span><br>`; }
     else { html += `<small style="color:#aaa">Sem código</small><br>`; }
-    html += `<button class="btn-pequeno" style="background:#FFD700;margin-top:6px" onclick="gerarCodigo('${f.id}','${f.nome}')">GERAR CÓDIGO</button> <button class="btn-pequeno btn-cinza" onclick="limparCodigo('${f.id}')">LIMPAR</button></div>`;
+    html += `<button class="btn-pequeno" style="background:#FFD700;margin-top:6px" onclick="gerarCodigo('${f.id}','${f.nome}')">GERAR CÓDIGO 5 MIN</button> <button class="btn-pequeno btn-cinza" onclick="limparCodigo('${f.id}')">LIMPAR</button></div>`;
   });
   document.getElementById('lista-func').innerHTML = html || 'Nenhum funcionário ainda.';
 }
 async function gerarCodigo(id,nome){
   let codigo = Math.floor(100000 + Math.random()*900000).toString();
-  await supabase.from('funcionarios').update({codigo_reset:codigo}).eq('id',id);
-  alert('Código para '+nome+':\n\n'+codigo+'\n\nPassa este código a ela. Só funciona uma vez.');
+  let expira = new Date(Date.now() + 5*60*1000).toISOString(); // 5 MINUTOS
+  await supabase.from('funcionarios').update({codigo_reset:codigo, codigo_expira_em:expira}).eq('id',id);
+  alert('Código para '+nome+':\n\n'+codigo+'\n\n⚠️ SÓ VALE 5 MINUTOS!\nPassa já a ela, senão expira.');
   listarFuncionarios();
 }
 async function limparCodigo(id){
-  await supabase.from('funcionarios').update({codigo_reset:null}).eq('id',id);
+  await supabase.from('funcionarios').update({codigo_reset:null, codigo_expira_em:null}).eq('id',id);
   listarFuncionarios();
 }
 async function confirmarReset(){
@@ -209,7 +211,13 @@ async function confirmarReset(){
   if(s1 !== s2){ alert('As senhas não são iguais!'); return; }
   let {data} = await supabase.from('funcionarios').select('*').eq('nome',nome).eq('codigo_reset',codigo).single();
   if(!data){ alert('Código errado! Pede um novo código ao Admin.'); return; }
-  await supabase.from('funcionarios').update({senha:s1, codigo_reset:null, precisa_trocar_senha:false}).eq('id',data.id);
+  // VERIFICAR SE JÁ PASSARAM 5 MINUTOS
+  if(!data.codigo_expira_em || new Date(data.codigo_expira_em) < new Date()){
+    await supabase.from('funcionarios').update({codigo_reset:null, codigo_expira_em:null}).eq('id',data.id);
+    alert('⏰ Este código já expirou! Passaram mais de 5 minutos.\nPede um novo código ao Admin.');
+    return;
+  }
+  await supabase.from('funcionarios').update({senha:s1, codigo_reset:null, codigo_expira_em:null, precisa_trocar_senha:false}).eq('id',data.id);
   alert('Senha trocada com sucesso! Agora entra com a nova senha.');
   mostrar('tela-login-func');
 }
