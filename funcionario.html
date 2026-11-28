@@ -13,23 +13,34 @@ button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-w
 
 <div id="tela-login-func" class="box">
 <img src="logo.png?v=5" class="logo"><h3 style="text-align:center">Login Funcionário</h3>
-<input id="func-nome" placeholder="Nome"><input id="func-senha" type="password" placeholder="Senha">
+<form autocomplete="off">
+<input id="func-nome" placeholder="Nome" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input id="func-senha" type="password" placeholder="Senha" autocomplete="new-password">
+</form>
 <button onclick="entrarFunc()">ENTRAR</button><span class="link" onclick="mostrar('tela-esqueci')">Esqueci a minha senha</span></div>
 
 <div id="tela-esqueci" class="box hidden">
 <img src="logo.png?v=5" class="logo"><div class="aviso">Pede o código ao Admin.<br>O código só vale <b>5 MINUTOS</b>.</div>
-<input id="reset-nome" placeholder="O teu nome"><input id="reset-codigo" placeholder="Código do Admin" inputmode="numeric">
-<input id="reset-nova" type="password" placeholder="Nova palavra-passe"><input id="reset-nova2" type="password" placeholder="Repete a nova palavra-passe">
+<form autocomplete="off">
+<input id="reset-nome" placeholder="O teu nome" autocomplete="off">
+<input id="reset-codigo" placeholder="Código do Admin" inputmode="numeric" autocomplete="off">
+<input id="reset-nova" type="password" placeholder="Nova palavra-passe" autocomplete="new-password">
+<input id="reset-nova2" type="password" placeholder="Repete a nova palavra-passe" autocomplete="new-password">
+</form>
 <button class="verde" onclick="confirmarReset()">TROCAR SENHA COM CÓDIGO</button><button class="btn-cinza" onclick="mostrar('tela-login-func')">VOLTAR</button></div>
 
 <div id="tela-trocar-senha" class="box hidden">
 <img src="logo.png?v=5" class="logo"><div class="aviso">⚠️ Primeiro acesso!<br>Cria a tua nova palavra-passe.</div>
-<p>Olá <b id="trocar-nome"></b></p><input id="nova-senha" type="password" placeholder="Nova palavra-passe"><input id="nova-senha2" type="password" placeholder="Repete a nova palavra-passe">
+<p>Olá <b id="trocar-nome"></b></p>
+<form autocomplete="off">
+<input id="nova-senha" type="password" placeholder="Nova palavra-passe" autocomplete="new-password">
+<input id="nova-senha2" type="password" placeholder="Repete a nova palavra-passe" autocomplete="new-password">
+</form>
 <button class="verde" onclick="trocarSenha()">GUARDAR NOVA SENHA</button></div>
 
 <div id="tela-func" class="box hidden">
 <img src="logo.png?v=5" class="logo"><p>Vendedora: <span id="func-nome-logado"></span></p>
-<input id="busca" placeholder="Procurar produto..." oninput="listarProdutos()"><div id="lista"></div>
+<input id="busca" placeholder="Procurar produto..." oninput="listarProdutos()" autocomplete="off"><div id="lista"></div>
 <h2>Total: <span id="total">0</span> Kz</h2><select id="pagamento"><option>Dinheiro</option><option>Multicaixa Express</option><option>Transferência</option></select>
 <button class="verde" onclick="faturar()">🧾 FATURAR</button><button onclick="sair()">SAIR</button></div>
 
