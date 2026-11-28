@@ -20,10 +20,9 @@
 <div id="tela-login" class="box">
   <h1 style="color:#FFD700">BANTU STORE</h1>
   <p>Cabinda - Angola</p>
-  <input id="login-nome" placeholder="Nome: Admin">
-  <input id="login-senha" type="password" placeholder="Senha: 1234">
+  <input id="login-nome" placeholder="Nome" autocomplete="off">
+  <input id="login-senha" type="password" placeholder="Senha" autocomplete="off">
   <button onclick="entrar()">ENTRAR</button>
-  <p style="font-size:12px;color:#aaa">Admin: Admin / 1234<br>Func: Maria / 1111</p>
 </div>
 
 <div id="tela-admin" class="box hidden">
@@ -42,9 +41,9 @@
   <button onclick="addFunc()">ADICIONAR FUNCIONÁRIO</button>
   <hr>
   <h3>Adicionar Produto</h3>
-  <input id="p-nome" placeholder="Nome: Arroz 25kg">
-  <input id="p-preco" type="number" placeholder="Preço: 25000">
-  <input id="p-stock" type="number" placeholder="Stock: 10">
+  <input id="p-nome" placeholder="Nome do produto">
+  <input id="p-preco" type="number" placeholder="Preço">
+  <input id="p-stock" type="number" placeholder="Stock">
   <button onclick="addProduto()">ADICIONAR PRODUTO</button>
   <button onclick="sair()">SAIR</button>
 </div>
@@ -80,7 +79,7 @@ async function carregarNomeLoja(){
 carregarNomeLoja();
 
 async function entrar(){
-  let nome = document.getElementById('login-nome').value;
+  let nome = document.getElementById('login-nome').value.trim();
   let senha = document.getElementById('login-senha').value;
   let {data} = await supabase.from('funcionarios').select('*').eq('nome',nome).eq('senha',senha).single();
   if(!data){ alert('Senha errada!'); return; }
