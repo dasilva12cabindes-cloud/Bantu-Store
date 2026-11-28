@@ -18,12 +18,13 @@
   .produto{background:#333;padding:10px;margin:5px;border-radius:10px;display:flex;justify-content:space-between}
   .hidden{display:none}
   .verde{background:#00c853;color:#fff}
+  .logo{width:200px;display:block;margin:0 auto 15px auto}
 </style>
 </head>
 <body>
 <form autocomplete="off" onsubmit="return false;" style="width:100%;display:flex;justify-content:center;">
 <div id="tela-login" class="box">
-  <h1 style="color:#FFD700">BANTU STORE</h1>
+  <img src="logo.png" class="logo" alt="Bantu Store">
   <input id="login-nome" name="bantu-campo-xyz-123" type="text" placeholder="Nome" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
   <input id="login-senha" name="bantu-senha-xyz-123" type="password" placeholder="Senha" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
   <button onclick="entrar()">ENTRAR</button>
@@ -54,7 +55,7 @@
 </div>
 
 <div id="tela-func" class="box hidden">
-  <h1 style="color:#FFD700" class="nome-loja">Bantu Store</h1>
+  <img src="logo.png" class="logo" alt="Bantu Store">
   <p>Vendedora: <span id="func-nome"></span></p>
   <input id="busca" placeholder="Procurar produto..." oninput="listarProdutos()">
   <div id="lista"></div>
