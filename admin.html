@@ -13,15 +13,18 @@ button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-w
 
 <div id="tela-login-admin" class="box">
 <img src="logo.png?v=5" class="logo"><h3 style="text-align:center">🔐 Login Admin - Bantu Store</h3>
-<input id="admin-nome" placeholder="Nome Admin"><input id="admin-senha" type="password" placeholder="Senha Admin">
+<form autocomplete="off">
+<input id="admin-nome" placeholder="Nome Admin" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input id="admin-senha" type="password" placeholder="Senha Admin" autocomplete="new-password">
+</form>
 <button onclick="entrarAdmin()">ENTRAR COMO ADMIN</button></div>
 
 <div id="tela-admin" class="box hidden">
 <h2>⚙️ ADMIN - <span class="nome-loja">Bantu Store</span></h2>
 <input id="cfg-nome" placeholder="Nome da Loja"><input id="cfg-tel" placeholder="Telefone"><input id="cfg-end" placeholder="Endereço"><input id="cfg-frase" placeholder="Frase da Fatura">
 <button class="verde" onclick="salvarConfig()">SALVAR NOME NOVO</button><hr>
-<h3>Criar Conta Funcionário</h3><p style="font-size:13px;color:#FFD700">Ela vai trocar a senha no 1º login.</p>
-<input id="novo-nome" placeholder="Nome do funcionário"><input id="novo-senha" placeholder="Senha temporária">
+<h3>Criar Conta Funcionário</h3>
+<input id="novo-nome" placeholder="Nome do funcionário" autocomplete="off"><input id="novo-senha" placeholder="Senha temporária" autocomplete="new-password">
 <select id="novo-cargo"><option value="funcionario">Funcionário</option><option value="admin">Admin</option></select>
 <button onclick="addFunc()">CRIAR CONTA</button><hr>
 <h3>Funcionários - Códigos de Reset (5 min)</h3>
