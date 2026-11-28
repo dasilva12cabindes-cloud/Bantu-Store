@@ -1,49 +1,79 @@
 <!DOCTYPE html>
-<html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Bantu Store - Admin</title>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bantu Store - Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;background:#000;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px}
-.box{background:#000;padding:25px;border-radius:18px;max-width:450px;width:100%;margin:20px auto;border:2px solid #FFD700;box-shadow:0 0 20px rgba(255,215,0,.25)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#000;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px}
+.box{background:#000;padding:25px;border-radius:18px;max-width:450px;width:100%;margin:20px auto;border:2px solid #FFD700}
 input,select{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:none;display:block}
-button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:8px;font-size:16px;cursor:pointer}
-.btn-cinza{background:#333;color:#fff}.btn-pequeno{width:auto;padding:6px 10px;font-size:13px;display:inline-block}
-.hidden{display:none}.verde{background:#00c853;color:#fff}.logo{width:140px;display:block;margin:0 auto 15px;background:#000}
-.func-linha{background:#111;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #222;font-size:14px}.tempo{color:#ff5252;font-size:12px;font-weight:bold}
-</style></head><body>
+button{width:100%;padding:13px;margin:8px 0;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:8px;font-size:16px;cursor:pointer;display:block}
+.btn-cinza{background:#333;color:#fff}
+.btn-pequeno{width:auto;padding:6px 10px;font-size:13px;display:inline-block}
+.hidden{display:none}
+.verde{background:#00c853;color:#fff}
+.logo{width:140px;display:block;margin:0 auto 15px}
+.func-linha{background:#111;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #222;font-size:14px}
+.tempo{color:#ff5252;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body>
 
 <div id="tela-login-admin" class="box">
-<img src="logo.png?v=5" class="logo"><h3 style="text-align:center">🔐 Login Admin - Bantu Store</h3>
-<form autocomplete="off">
-<input id="admin-nome" placeholder="Nome Admin" autocomplete="off" autocapitalize="off" spellcheck="false">
+<img src="logo.png?v=5" class="logo">
+<h3 style="text-align:center">Login Admin</h3>
+<form autocomplete="off" onsubmit="return false;">
+<input id="admin-nome" placeholder="Nome Admin" autocomplete="off">
 <input id="admin-senha" type="password" placeholder="Senha Admin" autocomplete="new-password">
 </form>
-<button onclick="entrarAdmin()">ENTRAR COMO ADMIN</button></div>
+<button type="button" onclick="entrarAdmin()">ENTRAR COMO ADMIN</button>
+</div>
 
 <div id="tela-admin" class="box hidden">
 <h2>⚙️ ADMIN - <span class="nome-loja">Bantu Store</span></h2>
-<input id="cfg-nome" placeholder="Nome da Loja"><input id="cfg-tel" placeholder="Telefone"><input id="cfg-end" placeholder="Endereço"><input id="cfg-frase" placeholder="Frase da Fatura">
-<button class="verde" onclick="salvarConfig()">SALVAR NOME NOVO</button><hr>
+<input id="cfg-nome" placeholder="Nome da Loja">
+<input id="cfg-tel" placeholder="Telefone">
+<input id="cfg-end" placeholder="Endereço">
+<input id="cfg-frase" placeholder="Frase da Fatura">
+<button type="button" class="verde" onclick="salvarConfig()">SALVAR NOME NOVO</button>
+<hr>
 <h3>Criar Conta Funcionário</h3>
-<input id="novo-nome" placeholder="Nome do funcionário" autocomplete="off"><input id="novo-senha" placeholder="Senha temporária" autocomplete="new-password">
+<input id="novo-nome" placeholder="Nome do funcionário" autocomplete="off">
+<input id="novo-senha" placeholder="Senha temporária" autocomplete="new-password">
 <select id="novo-cargo"><option value="funcionario">Funcionário</option><option value="admin">Admin</option></select>
-<button onclick="addFunc()">CRIAR CONTA</button><hr>
-<h3>Funcionários - Códigos de Reset (5 min)</h3>
-<button class="btn-cinza" onclick="listarFuncionarios()">🔄 VER FUNCIONÁRIOS</button><div id="lista-func"></div><hr>
-<h3>Adicionar Produto</h3><input id="p-nome" placeholder="Nome do produto"><input id="p-preco" type="number" placeholder="Preço"><input id="p-stock" type="number" placeholder="Stock">
-<button onclick="addProduto()">ADICIONAR PRODUTO</button><button onclick="sair()">SAIR</button></div>
+<button type="button" onclick="addFunc()">CRIAR CONTA</button>
+<hr>
+<h3>Funcionários - Códigos de Reset</h3>
+<button type="button" class="btn-cinza" onclick="listarFuncionarios()">🔄 VER FUNCIONÁRIOS</button>
+<div id="lista-func"></div>
+<hr>
+<h3>Adicionar Produto</h3>
+<input id="p-nome" placeholder="Nome do produto">
+<input id="p-preco" type="number" placeholder="Preço">
+<input id="p-stock" type="number" placeholder="Stock">
+<button type="button" onclick="addProduto()">ADICIONAR PRODUTO</button>
+<button type="button" onclick="sair()">SAIR</button>
+</div>
 
 <script>
-const supabaseUrl='https://tkkjqeyffrvlmgehaxu.supabase.co';const supabaseKey='sb_publishable_GV2lx5HtU5LbAxnu-gw5Xg_FSdZJoGC';const supabase=window.supabase.createClient(supabaseUrl,supabaseKey);
+const supabaseUrl='https://tkkjqeyffrvlmgehaxu.supabase.co';
+const supabaseKey='sb_publishable_GV2lx5HtU5LbAxnu-gw5Xg_FSdZJoGC';
+const supabase=window.supabase.createClient(supabaseUrl,supabaseKey);
 let userAtual=null;
 function mostrar(id){document.querySelectorAll('.box').forEach(b=>b.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
 async function carregarNomeLoja(){let {data}=await supabase.from('loja_config').select('*').eq('id',1).single();if(data){document.querySelectorAll('.nome-loja').forEach(e=>e.innerText=data.nome_loja);document.getElementById('cfg-nome').value=data.nome_loja;document.getElementById('cfg-tel').value=data.telefone;document.getElementById('cfg-end').value=data.endereco;document.getElementById('cfg-frase').value=data.frase_fatura;}}
 carregarNomeLoja();
-async function entrarAdmin(){let nome=document.getElementById('admin-nome').value.trim();let senha=document.getElementById('admin-senha').value;let {data}=await supabase.from('funcionarios').select('*').eq('nome',nome).eq('senha',senha).eq('cargo','admin').single();if(!data){alert('Acesso Admin negado!');return;}userAtual=data;mostrar('tela-admin');carregarNomeLoja();listarFuncionarios();}
-async function salvarConfig(){await supabase.from('loja_config').update({nome_loja:document.getElementById('cfg-nome').value,telefone:document.getElementById('cfg-tel').value,endereco:document.getElementById('cfg-end').value,frase_fatura:document.getElementById('cfg-frase').value}).eq('id',1);alert('Atualizado!');carregarNomeLoja();}
-async function addFunc(){let nome=document.getElementById('novo-nome').value.trim();let senha=document.getElementById('novo-senha').value;if(!nome||!senha){alert('Preenche nome e senha!');return;}await supabase.from('funcionarios').insert([{nome:nome,senha:senha,cargo:document.getElementById('novo-cargo').value,precisa_trocar_senha:true}]);alert('Conta criada!\nNome: '+nome+'\nSenha: '+senha);document.getElementById('novo-nome').value='';document.getElementById('novo-senha').value='';listarFuncionarios();}
-async function listarFuncionarios(){let {data}=await supabase.from('funcionarios').select('*').order('nome');let html='';(data||[]).forEach(f=>{let agora=new Date();let valido=f.codigo_reset&&f.codigo_expira_em&&new Date(f.codigo_expira_em)>agora;let min=valido?Math.ceil((new Date(f.codigo_expira_em)-agora)/60000):0;html+=`<div class="func-linha"><b>${f.nome}</b> (${f.cargo})<br>`;if(valido)html+=`Código: <span style="color:#FFD700;font-weight:bold;font-size:18px;letter-spacing:2px">${f.codigo_reset}</span><br><span class="tempo">⏰ Expira em ~${min} min</span><br>`;else if(f.codigo_reset)html+=`<span class="tempo">❌ Expirado</span><br>`;else html+=`<small style="color:#aaa">Sem código</small><br>`;html+=`<button class="btn-pequeno" style="background:#FFD700;margin-top:6px" onclick="gerarCodigo('${f.id}','${f.nome}')">GERAR CÓDIGO 5 MIN</button> <button class="btn-pequeno btn-cinza" onclick="limparCodigo('${f.id}')">LIMPAR</button></div>`;});document.getElementById('lista-func').innerHTML=html;}
-async function gerarCodigo(id,nome){let codigo=Math.floor(100000+Math.random()*900000).toString();let expira=new Date(Date.now()+5*60*1000).toISOString();await supabase.from('funcionarios').update({codigo_reset:codigo,codigo_expira_em:expira}).eq('id',id);alert('Código para '+nome+':\n\n'+codigo+'\n\n⚠️ SÓ VALE 5 MINUTOS!');listarFuncionarios();}
+async function entrarAdmin(){let nome=document.getElementById('admin-nome').value.trim();let senha=document.getElementById('admin-senha').value;if(!nome||!senha){alert('Preenche nome e senha!');return;}let {data,error}=await supabase.from('funcionarios').select('*').eq('nome',nome).eq('senha',senha).eq('cargo','admin').single();if(error||!data){alert('Acesso Admin negado! '+(error?error.message:'Conta não encontrada'));return;}userAtual=data;mostrar('tela-admin');carregarNomeLoja();listarFuncionarios();}
+async function salvarConfig(){let {error}=await supabase.from('loja_config').update({nome_loja:document.getElementById('cfg-nome').value,telefone:document.getElementById('cfg-tel').value,endereco:document.getElementById('cfg-end').value,frase_fatura:document.getElementById('cfg-frase').value}).eq('id',1);if(error)alert(error.message);else{alert('Atualizado!');carregarNomeLoja();}}
+async function addFunc(){let nome=document.getElementById('novo-nome').value.trim();let senha=document.getElementById('novo-senha').value;if(!nome||!senha){alert('Preenche nome e senha!');return;}let {error}=await supabase.from('funcionarios').insert([{nome:nome,senha:senha,cargo:document.getElementById('novo-cargo').value,precisa_trocar_senha:true}]);if(error)alert(error.message);else{alert('Conta criada! Nome: '+nome+' Senha: '+senha);document.getElementById('novo-nome').value='';document.getElementById('novo-senha').value='';listarFuncionarios();}}
+async function listarFuncionarios(){let {data}=await supabase.from('funcionarios').select('*').order('nome');let html='';(data||[]).forEach(f=>{let agora=new Date();let valido=f.codigo_reset&&f.codigo_expira_em&&new Date(f.codigo_expira_em)>agora;let min=valido?Math.ceil((new Date(f.codigo_expira_em)-agora)/60000):0;html+=`<div class="func-linha"><b>${f.nome}</b> (${f.cargo})<br>`;if(valido)html+=`Código: <span style="color:#FFD700;font-weight:bold;font-size:18px">${f.codigo_reset}</span><br><span class="tempo">⏰ Expira em ~${min} min</span><br>`;else if(f.codigo_reset)html+=`<span class="tempo">❌ Expirado</span><br>`;else html+=`<small style="color:#aaa">Sem código</small><br>`;html+=`<button type="button" class="btn-pequeno" style="background:#FFD700;margin-top:6px" onclick="gerarCodigo('${f.id}','${f.nome}')">GERAR CÓDIGO 5 MIN</button> <button type="button" class="btn-pequeno btn-cinza" onclick="limparCodigo('${f.id}')">LIMPAR</button></div>`;});document.getElementById('lista-func').innerHTML=html||'Nenhum funcionário.';}
+async function gerarCodigo(id,nome){let codigo=Math.floor(100000+Math.random()*900000).toString();let expira=new Date(Date.now()+5*60*1000).toISOString();await supabase.from('funcionarios').update({codigo_reset:codigo,codigo_expira_em:expira}).eq('id',id);alert('Código para '+nome+': '+codigo+' - SÓ VALE 5 MIN!');listarFuncionarios();}
 async function limparCodigo(id){await supabase.from('funcionarios').update({codigo_reset:null,codigo_expira_em:null}).eq('id',id);listarFuncionarios();}
-async function addProduto(){await supabase.from('produtos').insert([{nome:document.getElementById('p-nome').value,preco:document.getElementById('p-preco').value,stock:document.getElementById('p-stock').value}]);alert('Produto adicionado!');}
+async function addProduto(){let {error}=await supabase.from('produtos').insert([{nome:document.getElementById('p-nome').value,preco:document.getElementById('p-preco').value,stock:document.getElementById('p-stock').value}]);if(error)alert(error.message);else alert('Produto adicionado!');}
 function sair(){location.reload();}
-</script></body></html>
+</script>
+</body>
+</html>
